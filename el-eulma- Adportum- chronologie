@@ -1,0 +1,367 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Évolution de la Province d'Afrique — Adportum (El Eulma) & Frontière de l'Ampsaga</title>
+    <!-- Chargement de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Polices d'inspiration antique et éditoriale -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'cinzel': ['Cinzel', 'serif'],
+                        'garamond': ['Cormorant Garamond', 'serif'],
+                        'sans': ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        parchment: {
+                            light: '#FAF6EE',
+                            DEFAULT: '#F3EAD8',
+                            dark: '#E6D7BC',
+                            border: '#C8B48E'
+                        },
+                        pompeii: {
+                            DEFAULT: '#8B261D',
+                            light: '#A8382E',
+                            dark: '#5E1610'
+                        },
+                        ochre: {
+                            DEFAULT: '#C48B3F',
+                            light: '#DDA85E',
+                            dark: '#916122'
+                        },
+                        river: {
+                            DEFAULT: '#1D6B8C',
+                            light: '#3A94B8',
+                            dark: '#12465C'
+                        },
+                        ink: {
+                            DEFAULT: '#2B2218',
+                            muted: '#5C4D3C'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Textures et effets de cartographie ancienne */
+        body {
+            background-color: #EFE5D1;
+            background-image: 
+                radial-gradient(circle at 50% 0%, rgba(255, 252, 245, 0.75) 0%, transparent 75%),
+                repeating-linear-gradient(45deg, rgba(139, 38, 29, 0.015) 0px, rgba(139, 38, 29, 0.015) 2px, transparent 2px, transparent 8px);
+            color: #2B2218;
+        }
+
+        .parchment-panel {
+            background: linear-gradient(145deg, #FAF6EE 0%, #F2E7D3 100%);
+            border: 1px solid #C8B48E;
+            box-shadow: 0 10px 25px -5px rgba(43, 34, 24, 0.12), inset 0 0 30px rgba(196, 139, 63, 0.08);
+        }
+
+        .gold-double-border {
+            position: relative;
+        }
+        .gold-double-border::after {
+            content: '';
+            position: absolute;
+            inset: 4px;
+            border: 1px solid rgba(196, 139, 63, 0.45);
+            border-radius: inherit;
+            pointer-events: none;
+        }
+
+        /* Transitions fluides sur les territoires de la carte SVG */
+        .territory-path {
+            transition: fill 0.5s cubic-bezier(0.4, 0, 0.2, 1), 
+                        fill-opacity 0.4s ease, 
+                        stroke 0.4s ease, 
+                        stroke-width 0.3s ease,
+                        filter 0.3s ease;
+            cursor: pointer;
+        }
+
+        .territory-path:hover, .territory-path.active-territory {
+            filter: brightness(1.06) drop-shadow(0 3px 6px rgba(43, 34, 24, 0.35));
+            stroke-width: 2.2px !important;
+        }
+
+        /* Ligne hydrographique interactive de l'Oued Dheb / Ampsaga */
+        .ampsaga-river {
+            cursor: pointer;
+            transition: stroke-width 0.25s ease, filter 0.25s ease;
+        }
+        .ampsaga-river:hover {
+            stroke-width: 4.5px;
+            filter: drop-shadow(0 0 5px rgba(29, 107, 140, 0.7));
+        }
+
+        /* Marqueur spécial Adportum (El Eulma) */
+        .adportum-marker {
+            cursor: pointer;
+            transition: transform 0.25s ease;
+        }
+        .adportum-marker:hover {
+            transform: scale(1.18);
+        }
+
+        @keyframes pulseHalo {
+            0%, 100% { r: 8; opacity: 0.75; }
+            50% { r: 13; opacity: 0.2; }
+        }
+        .adportum-halo {
+            animation: pulseHalo 2.6s infinite ease-in-out;
+        }
+
+        .province-label {
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            pointer-events: none;
+            text-shadow: 
+                0 1px 0 rgba(250, 246, 238, 0.92),
+                0 -1px 0 rgba(250, 246, 238, 0.92),
+                1px 0 0 rgba(250, 246, 238, 0.92),
+                -1px 0 0 rgba(250, 246, 238, 0.92),
+                0 2px 4px rgba(43, 34, 24, 0.25);
+        }
+
+        .city-label {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-weight: 700;
+            pointer-events: none;
+            text-shadow: 
+                0 1px 0 rgba(250, 246, 238, 0.95),
+                0 -1px 0 rgba(250, 246, 238, 0.95),
+                1px 0 0 rgba(250, 246, 238, 0.95),
+                -1px 0 0 rgba(250, 246, 238, 0.95);
+        }
+
+        /* Barre de défilement personnalisée pour la frise sur mobile */
+        .timeline-scroll::-webkit-scrollbar {
+            height: 6px;
+        }
+        .timeline-scroll::-webkit-scrollbar-track {
+            background: rgba(200, 180, 142, 0.25);
+            border-radius: 999px;
+        }
+        .timeline-scroll::-webkit-scrollbar-thumb {
+            background: #916122;
+            border-radius: 999px;
+        }
+
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-entity {
+            animation: fadeSlideUp 0.35s ease forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between antialiased selection:bg-pompeii selection:text-parchment-light">
+
+    <!-- EN-TÊTE MONUMENTAL ROMAIN -->
+    <header class="border-b-2 border-ochre-dark/40 bg-gradient-to-b from-[#FAF5EB] to-[#EFE4CE] shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                <div class="flex items-center gap-3.5">
+                    <!-- Emblème S.P.Q.R / Couronne solaire -->
+                    <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-pompeii text-parchment-light flex items-center justify-center shadow-md border-2 border-ochre shrink-0">
+                        <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                            <circle cx="12" cy="12" r="9" stroke-dasharray="2 2"/>
+                            <path d="M12 3v18M3 12h18" stroke-opacity="0.5"/>
+                            <polygon points="12,5 14,10 19,12 14,14 12,19 10,14 5,12 10,10" fill="currentColor" fill-opacity="0.85"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="text-[11px] sm:text-xs font-cinzel tracking-[0.18em] text-pompeii font-bold uppercase">
+                            Atlas Historique • Numidie, Cirta &amp; Adportum (El Eulma)
+                        </p>
+                        <h1 class="text-xl sm:text-2xl lg:text-3xl font-cinzel font-extrabold text-ink tracking-tight">
+                            Évolution de la Province d'Afrique
+                        </h1>
+                    </div>
+                </div>
+
+                <!-- Contrôles de navigation rapide & Raccourci clavier -->
+                <div class="flex items-center justify-between md:justify-end gap-2 sm:gap-3">
+                    <span class="hidden xl:inline-flex items-center gap-1.5 text-xs font-garamond italic text-ink-muted bg-parchment-dark/50 px-3 py-1.5 rounded-full border border-parchment-border">
+                        <kbd class="px-1.5 py-0.5 text-[10px] font-sans not-italic bg-parchment-light border border-parchment-border rounded">←</kbd>
+                        <kbd class="px-1.5 py-0.5 text-[10px] font-sans not-italic bg-parchment-light border border-parchment-border rounded">→</kbd>
+                        Changer d'époque
+                    </span>
+
+                    <div class="flex items-center gap-2">
+                        <button id="btn-prev" type="button" 
+                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg font-cinzel text-xs sm:text-sm font-semibold bg-parchment-light hover:bg-parchment-dark text-ink border border-parchment-border shadow-sm transition-all disabled:opacity-40 disabled:cursor-not-allowed active:scale-95">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                            <span>Précédent</span>
+                        </button>
+                        <span id="step-counter" class="font-cinzel text-xs sm:text-sm font-bold text-pompeii px-2.5 py-1.5 bg-parchment-light/80 rounded-md border border-parchment-border">
+                            1 / 8
+                        </span>
+                        <button id="btn-next" type="button" 
+                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg font-cinzel text-xs sm:text-sm font-semibold bg-pompeii hover:bg-pompeii-light text-parchment-light border border-pompeii-dark shadow-sm transition-all disabled:opacity-40 disabled:cursor-not-allowed active:scale-95">
+                            <span>Suivant</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENU PRINCIPAL -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
+
+        <!-- 1. FRISE CHRONOLOGIQUE HORIZONTALE INTERACTIVE -->
+        <section aria-label="Axe chronologique" class="parchment-panel rounded-xl p-3 sm:p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2 px-1">
+                <h2 class="text-xs font-cinzel font-bold uppercase tracking-widest text-ochre-dark flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-pompeii inline-block"></span>
+                    Axe Chronologique (IIIe siècle av. J.-C. — IVe siècle apr. J.-C.)
+                </h2>
+                <span id="era-subtitle-badge" class="text-xs font-garamond italic font-semibold text-pompeii">
+                    Début de la conquête romaine
+                </span>
+            </div>
+
+            <div id="timeline-container" class="timeline-scroll relative overflow-x-auto pb-2 pt-1">
+                <!-- Généré dynamiquement par JavaScript -->
+            </div>
+        </section>
+
+        <!-- 2. GRILLE PRINCIPALE : CARTE SVG INTERACTIVE + FICHE DÉTAILLÉE DE L'ÉPOQUE -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+            <!-- COLONNE GAUCHE (7 cols sur grand écran) : CARTE GÉOGRAPHIQUE VECTORIELLE -->
+            <section aria-label="Carte historique interactive" class="lg:col-span-7 parchment-panel gold-double-border rounded-xl overflow-hidden flex flex-col">
+                <!-- Bandeau supérieur de la carte -->
+                <div class="px-4 py-3 bg-gradient-to-r from-[#E9DEC8] via-[#F4ECDC] to-[#E9DEC8] border-b border-parchment-border flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <span id="map-era-date" class="text-xs font-cinzel font-bold text-pompeii uppercase tracking-wider block">
+                            Avant 146 av. J.-C.
+                        </span>
+                        <h3 id="map-era-title" class="text-base sm:text-lg font-cinzel font-bold text-ink leading-tight">
+                            Début de la conquête romaine
+                        </h3>
+                    </div>
+                    <!-- Légende complète incluant Adportum & Oued Dheb -->
+                    <div class="flex flex-wrap items-center gap-2.5 text-[11px] font-medium text-ink-muted bg-parchment-light/95 px-2.5 py-1.5 rounded-lg border border-parchment-border">
+                        <span class="inline-flex items-center gap-1">
+                            <span class="w-2.5 h-2.5 rounded-sm bg-[#A63A2B] border border-[#5E1610] inline-block"></span>
+                            Province
+                        </span>
+                        <span class="inline-flex items-center gap-1">
+                            <span class="w-2.5 h-2.5 rounded-sm bg-[#D49B42] border border-[#7C5318] inline-block"></span>
+                            Royaume
+                        </span>
+                        <span class="inline-flex items-center gap-1 text-river-dark font-semibold">
+                            <span class="w-3.5 h-[3px] bg-river inline-block rounded"></span>
+                            Oued Dheb / Ampsaga
+                        </span>
+                        <span class="inline-flex items-center gap-1 text-pompeii-dark font-semibold">
+                            <span class="w-2.5 h-2.5 rotate-45 bg-[#F5B82E] border border-[#5E1610] inline-block"></span>
+                            Adportum
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Conteneur de la carte SVG responsive -->
+                <div class="relative w-full bg-[#B7D0DC] select-none overflow-hidden">
+                    <svg id="africa-map" viewBox="0 0 920 515" class="w-full h-auto block" role="img" aria-label="Carte de l'Afrique du Nord antique mettant en évidence Adportum (El Eulma), Cirta et l'Oued Dheb (Ampsaga)">
+                        <defs>
+                            <!-- Dégradé Mer Méditerranée -->
+                            <linearGradient id="seaGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#9EBED0"/>
+                                <stop offset="55%" stop-color="#BDD6E2"/>
+                                <stop offset="100%" stop-color="#D4E5ED"/>
+                            </linearGradient>
+                            <!-- Texture Désert du Sahara au Sud -->
+                            <linearGradient id="saharaGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#E6D5B4"/>
+                                <stop offset="45%" stop-color="#DEC69B"/>
+                                <stop offset="100%" stop-color="#CFAF79"/>
+                            </linearGradient>
+                            <!-- Motif hachures fines pour royaumes clients ou autonomes -->
+                            <pattern id="clientPattern" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                                <line x1="0" y1="0" x2="0" y2="8" stroke="rgba(43,34,24,0.12)" stroke-width="2" />
+                            </pattern>
+                            <!-- Ombre portée douce pour le continent -->
+                            <filter id="landShadow" x="-5%" y="-5%" width="110%" height="110%">
+                                <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#2B2218" flood-opacity="0.25"/>
+                            </filter>
+                        </defs>
+
+                        <!-- FOND MARIN : MARE NOSTRUM -->
+                        <rect x="0" y="0" width="920" height="515" fill="url(#seaGrad)"/>
+
+                        <!-- Lignes de méridiens et parallèles décoratives (Portulan antique) -->
+                        <g stroke="#486B7D" stroke-opacity="0.16" stroke-width="1" stroke-dasharray="4 4">
+                            <line x1="0" y1="110" x2="920" y2="110"/>
+                            <line x1="0" y1="245" x2="920" y2="245"/>
+                            <line x1="0" y1="375" x2="920" y2="375"/>
+                            <line x1="160" y1="0" x2="160" y2="515"/>
+                            <line x1="360" y1="0" x2="360" y2="515"/>
+                            <line x1="560" y1="0" x2="560" y2="515"/>
+                            <line x1="760" y1="0" x2="760" y2="515"/>
+                        </g>
+
+                        <!-- REPÈRES GÉOGRAPHIQUES NORD-MÉDITERRANÉENS -->
+                        <g fill="#DFD3BC" stroke="#8C7A5B" stroke-width="1.2" opacity="0.9">
+                            <!-- Sud de l'Hispanie -->
+                            <path d="M 0,0 L 145,0 C 132,26 112,48 92,62 C 74,73 56,74 44,68 C 28,60 15,72 0,80 Z"/>
+                            <!-- Îles Baléares -->
+                            <ellipse cx="222" cy="52" rx="14" ry="7" transform="rotate(-15 222 52)"/>
+                            <ellipse cx="195" cy="66" rx="7" ry="4"/>
+                            <!-- Sardaigne -->
+                            <path d="M 455,12 L 492,10 C 498,35 496,68 489,92 C 476,97 462,95 454,88 C 450,65 451,35 455,12 Z"/>
+                            <!-- Sicile -->
+                            <path d="M 555,95 L 625,88 C 618,108 608,128 598,142 C 580,132 564,116 555,95 Z"/>
+                            <!-- Pointe de l'Italie -->
+                            <path d="M 632,0 L 685,0 C 674,32 658,64 636,84 L 626,76 C 632,50 634,25 632,0 Z"/>
+                        </g>
+
+                        <g fill="#5C4D3C" font-family="Cinzel, serif" font-size="10" font-weight="600" letter-spacing="1.5" opacity="0.8">
+                            <text x="26" y="34">HISPANIA</text>
+                            <text x="457" y="55" font-size="8.5" transform="rotate(-85 473 55)">SARDINIA</text>
+                            <text x="572" y="112" font-size="9">SICILIA</text>
+                            <text x="285" y="116" font-family="Cormorant Garamond, serif" font-style="italic" font-size="14" fill="#3B5D70" letter-spacing="4">MARE INTERNUM</text>
+                        </g>
+
+                        <!-- MASSE CONTINENTALE DE L'AFRIQUE DU NORD -->
+                        <g filter="url(#landShadow)">
+                            <path id="north-africa-base"
+                                d="M 0,148 
+                                   L 46,122 C 62,112 78,108 92,110 
+                                   C 115,114 138,136 168,142 
+                                   C 202,148 238,145 278,140 
+                                   C 325,134 375,126 425,123 
+                                   C 468,120 508,118 532,126 
+                                   C 545,130 554,142 548,158 
+                                   C 542,175 535,192 542,212 
+                                   C 548,228 564,236 588,244 
+                                   C 628,256 675,264 725,264 
+                                   C 775,264 820,256 855,268 
+                                   C 885,278 905,295 920,310 
+                                   L 920,515 L 0,515 Z"
+                                fill="url(#saharaGrad)" stroke="#6B583E" stroke-width="1.5"/>
+                        </g>
+
+                        <!-- CALQUE 1 : PROVINCES & ROYAUMES -->
+                        <g id="provinces-layer"></g>
+
+                        <!-- INDICATION DU DÉSERT AU SUD -->
+                        <g fill="#8A724C" font-family="Cinzel, serif" font-size="12" font-weight="600" letter-spacing="6" opacity="0.55" pointer-events="none">
+         
